@@ -1,0 +1,26 @@
+# Memory Keep
+
+> An entropy-weighted memory that decides what to keep. Every memory is a token in a field; a gate keeps,
+> strengthens, decays, merges or prunes it, and the change is accepted only if held-out recall holds and no
+> crown fact is lost. Forgetting made provable, re-runnable and reversible. After Gary W. Floyd's WIPER.
+
+Live: https://sjgant80-hub.github.io/memory-keep/
+Source: https://github.com/sjgant80-hub/memory-keep
+
+## What it is
+- A retention regulator for an AI system's long-term memory. Keep-logit g = salience·κ₂ − redundancy·κ₃; the
+  threshold τ rises as the store fills past its byte budget (WIPER's progressive schedule).
+- Verdicts: CROWN (⚑⚑⚑, never dropped), STRENGTHEN, KEEP (incl. keep-one sole covers), MERGE, DECAY, PRUNE.
+- The recall gate applies a plan only if recall does not fall, no crown is lost, and every pruned fact is
+  covered elsewhere. Integer-only and deterministic, so each consolidation and its receipt are byte-reproducible.
+
+## Provenance
+- WIPER (Weighted Information Pruning via Entropy Regulation) and the GEP field equation are the work of
+  Gary W. Floyd, Lumiea Systems Research Division (ThunderStruck Services, LLC). This build applies WIPER's
+  gate to a memory store; it is not his transformer kernel and makes no transformer claim.
+- Compression / codec lineage: Thomas Frumkin (Konomi). MIT licensed.
+
+## Proof
+- node attack-kit/redteam.mjs --check — 6 cases, byte-identical receipt.
+- node witness-all.mjs — mutation + fuzz gate, CLEAN 84/90, 6 reviewed-equivalent with reasons.
+- node --test test/*.test.mjs — 67 suites.

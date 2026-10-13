@@ -1,0 +1,16 @@
+{
+  "name": "memory-keep",
+  "version": "1.0.0",
+  "description": "WIPER turned onto memory: an entropy-weighted gate decides what a system keeps, strengthens, decays, merges or prunes — crown-protected so it only forgets what is safe, and accepted only if held-out recall holds. After Gary W. Floyd's WIPER.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node run.mjs",
+    "test": "node --test test/*.test.mjs",
+    "witness": "node witness-all.mjs",
+    "redteam": "node attack-kit/redteam.mjs",
+    "redteam:check": "node attack-kit/redteam.mjs --check",
+    "consolidate": "node tools/consolidate-run.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

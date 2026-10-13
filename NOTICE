@@ -1,0 +1,18 @@
+MEMORY KEEP — credits and provenance
+
+WIPER (Weighted Information Pruning via Entropy Regulation) and the Guided Entropy Principle (GEP) it is
+built on — the field equation ΔS = E(t)·[1 + α·A(t) − β·‖∇S(t)‖] and the entropy-guided keep-gate
+g = σ(E_t·κ₁ + α·salience·κ₂ − β·S_prev·κ₃) with a progressive τ schedule and a keep-one constraint — are
+the work of GARY W. FLOYD, Lumiea Systems Research Division (a subsidiary of ThunderStruck Services, LLC),
+New Caney, Texas. WIPER: "WIPER: Weighted Information Pruning via Entropy Regulation — A Field-Theoretic
+Approach to Efficient Transformer Attention" (16 December 2025).
+
+WIPER is, in Gary's paper, a theoretical proposal for TRANSFORMER ATTENTION, not yet empirically validated
+on neural networks. This project does NOT implement that CUDA/PyTorch attention kernel and makes no claim
+about transformer performance. It applies WIPER's GATE to a different substrate — a memory store — where the
+decision ("keep this item?") and the integer, deterministic rendering of salience, redundancy, the field and
+the τ schedule are original to this build. The idea that an entropy-weighted gate should decide what an
+information system retains is Gary's; the memory kernel, the recall gate, the receipt and the proofs are
+original to this build and MIT licensed.
+
+The compression / codec lineage the estate builds on is Thomas Frumkin (Konomi).

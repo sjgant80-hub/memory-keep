@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Memory Keep</title>
+<meta name="description" content="WIPER turned onto memory: an entropy-weighted gate decides what a system keeps, strengthens, decays, merges or prunes — crown-protected so it can only forget what is safe, and accepted only if held-out recall holds. The page runs the exact kernel its tests and CI gate. After Gary W. Floyd's WIPER." />
+<style>
+  :root{--bg:#0a0d12;--panel:#121820;--panel2:#0e141b;--ink:#e7edf3;--dim:#8da2b5;--faint:#5a6b7d;--line:#1e2a36;
+    --accent:#45d0a8;--accent2:#6ab0ff;--gold:#ffcf5c;--bad:#ff6b6b;--warn:#ffa94d;--merge:#b58cff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px;max-width:1000px;margin:0 auto;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2)}
+  h1{font-size:clamp(26px,6.5vw,42px);letter-spacing:.04em;margin:.6em 0 .1em;font-weight:800}h1 .x{color:var(--accent)}
+  .tag{color:var(--dim);font-size:15px;margin:0 0 1.1em;max-width:70ch}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin-left:4px}.live{color:var(--accent)}
+  .rule{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:0 0 20px;font-size:14.5px}.rule b{color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:780px){.grid.two{grid-template-columns:5fr 4fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin:0 0 12px;font-weight:700}
+  .field{margin-top:4px}
+  .mem{display:grid;grid-template-columns:150px 1fr 86px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .mem:last-child{border-bottom:0}
+  .mem .id{font-family:var(--mono);font-size:11.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mem .bar{height:12px;background:var(--panel2);border-radius:6px;overflow:hidden;position:relative}
+  .mem .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  .mem .red{position:absolute;top:0;right:0;height:100%;background:var(--merge);opacity:.5}
+  .v{font-family:var(--mono);font-size:10.5px;font-weight:700;text-align:right;letter-spacing:.03em}
+  .v.CROWN{color:var(--gold)}.v.STRENGTHEN{color:var(--accent)}.v.KEEP{color:var(--accent2)}
+  .v.DECAY{color:var(--warn)}.v.MERGE{color:var(--merge)}.v.PRUNE{color:var(--bad)}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}.kv:last-child{border-bottom:0}.kv span:first-child{color:var(--dim)}.kv span:last-child{font-family:var(--mono);text-align:right}
+  .meter{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:6px 0 2px}
+  .meter .f{height:100%;background:linear-gradient(90deg,var(--accent),var(--warn),var(--bad))}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .chip{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:14px;padding:2px 9px;color:var(--dim)}
+  .chip b{color:var(--ink)}
+  .verdict{border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px;border:1px solid var(--line)}
+  .verdict.ok{border-left:3px solid var(--accent);background:rgba(69,208,168,.07)}
+  .verdict.no{border-left:3px solid var(--bad);background:rgba(255,107,107,.07)}
+  .verdict b{font-family:var(--mono)}
+  label.pr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);padding:4px 0;cursor:pointer}
+  label.pr input{accent-color:var(--accent)}
+  .foot{color:var(--faint);font-size:12.5px;margin:28px 0;line-height:1.7}.foot a{color:var(--accent2)}code{font-family:var(--mono);color:var(--dim)}
+</style>
+</head>
+<body>
+  <h1>MEMORY<span class="x"> KEEP</span></h1>
+  <p class="tag">A memory that decides what to <b>keep</b>. Every memory is a token in an entropy field; an
+    entropy-weighted gate <b>keeps, strengthens, decays, merges or prunes</b> it — and the change is accepted only if
+    <b>held-out recall holds</b> and no crown fact is lost. After Gary W. Floyd&rsquo;s WIPER.
+    <span id="kstat" class="pill">booting kernel&hellip;</span></p>
+
+  <div class="rule">
+    <b>Forgetting, made provable.</b> WIPER&rsquo;s keep-gate ranks a memory by its salience minus its overlap; the
+    field&rsquo;s threshold <b>&tau;</b> rises as the store fills, so a crowded store demotes the middle and prunes
+    only the near-empty-and-covered. <b>Keep-one</b> becomes crown-protect: a <span style="color:var(--gold)">⚑⚑⚑</span>
+    memory, or any fact with no other copy, is never dropped. It can only ever forget what is safe to forget.
+  </div>
+
+  <div class="grid two">
+    <div class="panel">
+      <h2>The field — <span id="nmem">0</span> memories</h2>
+      <div class="field" id="field"></div>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div class="panel">
+      <h2>Regulate the store</h2>
+      <div class="kv"><span>byte budget (WIPER regulates toward this)</span><span id="budgetv">—</span></div>
+      <input type="range" id="budget" min="6000" max="30000" step="500" value="12000" />
+      <div class="kv" style="margin-top:8px"><span>crowding S</span><span id="crowd">—</span></div>
+      <div class="meter"><div class="f" id="crowdbar" style="width:0%"></div></div>
+      <div class="kv"><span>field strength E<sub>t</sub></span><span id="etv">—</span></div>
+      <div class="kv"><span>threshold τ (the schedule)</span><span id="tauv">—</span></div>
+
+      <h2 style="margin-top:18px">Held-out recall gate</h2>
+      <div id="probes"></div>
+      <div class="verdict" id="verdict">—</div>
+    </div>
+  </div>
+
+  <p class="foot">
+    Kernel-backed: this page imports <code>src/field · src/consolidate · gate/recall-gate · src/store</code> — the same
+    modules <code>witness-all.mjs</code> (mutation + fuzz) and <code>node --test</code> prove in CI. No credentials, no
+    crypto — pure entropy, integer-only, deterministic, so a consolidation is re-runnable and its receipt is
+    byte-identical. In the estate it consolidates Kar&rsquo;s own memory store; nothing calls home.<br>
+    Source and the full finding: <a href="https://github.com/sjgant80-hub/memory-keep">github.com/sjgant80-hub/memory-keep</a>.
+    WIPER (Weighted Information Pruning via Entropy Regulation) and the GEP field equation are the work of
+    Gary W. Floyd, Lumiea Systems Research Division (ThunderStruck Services, LLC). Compression/codec lineage: Thomas Frumkin (Konomi).
+  </p>
+
+<script type="module">
+import { decide, crowding, tau, fieldStrength, salience } from './src/field.mjs';
+import { consolidate } from './src/consolidate.mjs';
+const $=id=>document.getElementById(id);
+
+// A deterministic sample memory store (what a real .md memory dir reduces to via src/store.mjs).
+const STORE = [
+  { id:'agent-first-company', crowns:3, recalls:9, links:12, ageDays:2,  bytes:1800, redundancy:40,  coverCount:1 },
+  { id:'witness-landing',     crowns:2, recalls:5, links:7,  ageDays:4,  bytes:1500, redundancy:120, coverCount:2 },
+  { id:'break-it',            crowns:2, recalls:3, links:8,  ageDays:3,  bytes:1600, redundancy:180, coverCount:2 },
+  { id:'perimeter-post',      crowns:2, recalls:2, links:5,  ageDays:3,  bytes:1400, redundancy:160, coverCount:2 },
+  { id:'bes-inward',          crowns:2, recalls:2, links:7,  ageDays:1,  bytes:1500, redundancy:170, coverCount:2 },
+  { id:'old-experiment-a',    crowns:0, recalls:2, links:4,  ageDays:200,bytes:900,  redundancy:300, coverCount:3 },
+  { id:'old-experiment-b',    crowns:0, recalls:0, links:2,  ageDays:220,bytes:850,  redundancy:720, dupOf:'old-experiment-a', coverCount:3 },
+  { id:'stale-note',          crowns:0, recalls:0, links:0,  ageDays:300,bytes:700,  redundancy:120, coverCount:4 },
+  { id:'one-off-todo',        crowns:0, recalls:0, links:0,  ageDays:120,bytes:600,  redundancy:60,  coverCount:5 },
+  { id:'lonely-fact',         crowns:0, recalls:0, links:0,  ageDays:400,bytes:500,  redundancy:0,   coverCount:1 },
+];
+const PROBES = [
+  { q:'what is the wedge / the money?',   hits:['agent-first-company','witness-landing'], on:true },
+  { q:'how is authentication done?',      hits:['break-it'],                               on:true },
+  { q:'the old experiment’s result', hits:['old-experiment-a','old-experiment-b'],    on:true },
+  { q:'the lonely one-of-a-kind fact',    hits:['lonely-fact'],                            on:true },
+  { q:'the detail only the stale note holds', hits:['stale-note'],                         on:false },
+];
+
+function renderProbes(){
+  $('probes').innerHTML = PROBES.map((p,i)=>`<label class="pr"><input type="checkbox" data-i="${i}" ${p.on?'checked':''}> ${p.q}</label>`).join('');
+  $('probes').querySelectorAll('input').forEach(c=>c.onchange=()=>{ PROBES[+c.dataset.i].on=c.checked; run(); });
+}
+
+function run(){
+  const budget = +$('budget').value;
+  $('budgetv').textContent = budget.toLocaleString()+' B';
+  const params = { budgetBytes: budget };
+  const S = crowding(STORE, params), t = tau(S, params), Et = fieldStrength(S, params);
+  $('crowd').textContent = S+'‰'; $('crowdbar').style.width = Math.min(100,S/15)+'%';
+  $('etv').textContent = Et+'‰'; $('tauv').textContent = t;
+
+  const r = decide(STORE, params);
+  const maxSal = Math.max(1, ...STORE.map(m=>salience(m,params)));
+  $('nmem').textContent = STORE.length;
+  $('field').innerHTML = r.decisions.map((d)=>{
+    const sal = d.salience, red = d.redundancy;
+    return `<div class="mem" title="g ${d.g} · τ ${d.tau} · ${d.reason}">
+      <span class="id">${d.id}</span>
+      <span class="bar"><span class="fill" style="width:${Math.round(sal/maxSal*100)}%"></span><span class="red" style="width:${Math.round(red/1000*40)}%"></span></span>
+      <span class="v ${d.verdict}">${d.verdict}</span></div>`;
+  }).join('');
+  const c = r.summary;
+  $('counts').innerHTML = Object.entries(c).filter(([,n])=>n>0).map(([k,n])=>`<span class="chip"><b>${n}</b> ${k.toLowerCase()}</span>`).join('')
+    + `<span class="chip">kept <b>${r.kept}</b> · dropped <b>${r.dropped}</b></span>`;
+
+  const probes = PROBES.filter(p=>p.on);
+  const g = consolidate(STORE, probes, params).gate;
+  const v = $('verdict'); v.className = 'verdict '+(g.accept?'ok':'no');
+  v.innerHTML = g.accept
+    ? `<b style="color:var(--accent)">APPLIED</b> — recall held (<b>${g.recallAfter}‰</b> ≥ ${g.recallBefore}‰), no crown lost, every pruned fact covered.`
+    : `<b style="color:var(--bad)">REFUSED</b> — ${g.reason.replace(/^REFUSED\s*—\s*/, '')}. The plan is not applied; the store is left as it was.`;
+}
+
+$('budget').oninput = run;
+(function boot(){ try{ renderProbes(); run(); $('kstat').textContent='kernel live'; $('kstat').className='pill live'; }catch(e){ $('kstat').textContent='kernel error: '+e.message; $('kstat').style.color='var(--bad)'; } })();
+</script>
+</body>
+</html>

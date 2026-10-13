@@ -1,0 +1,32 @@
+[
+  {
+    "mutation": "> → >=",
+    "snippet": "const nn = (x) => (isInt(x) && x > 0 ? x : 0);            // non-negative integer or 0",
+    "reason": "equivalent: x>0?x:0 and x>=0?x:0 differ only at x===0, where both return 0 (the then-branch yields x===0, the else yields 0) — identical output for every input."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);",
+    "reason": "equivalent: the upper bound x>hi?hi:x and x>=hi?hi:x differ only at x===hi, where the then-branch returns hi and the else returns x===hi — the same value."
+  },
+  {
+    "mutation": "< → <=",
+    "snippet": "const clamp = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);",
+    "reason": "equivalent: the lower bound x<lo?lo:… and x<=lo?lo:… differ only at x===lo, where the then-branch returns lo and the else path returns x===lo — the same value."
+  },
+  {
+    "mutation": "> → >=",
+    "snippet": "const recalls = m && isInt(m.recalls) && m.recalls > 0 ? m.recalls : 0;",
+    "reason": "equivalent: m.recalls>0?m.recalls:0 and m.recalls>=0?m.recalls:0 differ only at m.recalls===0, where both yield 0 — identical for every recall count."
+  },
+  {
+    "mutation": "&& → ||",
+    "snippet": "const P = (params) => { try { return Object.assign({}, DEFAULTS, params && typeof params =",
+    "reason": "equivalent: Object.assign's source is (params && typeof params==='object') ? params : {}. For a truthy object params both && and || select params; for every falsy params the || branch yields typeof-==='object' which is true only for null, and Object.assign with null is a no-op exactly like {} — so the merged params object is identical for every input."
+  },
+  {
+    "mutation": "&& → ||",
+    "snippet": "try { return m && typeof m === 'object' ? clamp(nn(m.redundancy), 0, 1000) : 0; } catch { ",
+    "reason": "equivalent: for a plain object both && and || take the clamp branch; for any primitive/null the || branch reads m.redundancy (undefined, or a throw caught by the surrounding try) which clamps/returns to 0 — the same 0 the && branch returns. No primitive carries an own redundancy, so the result is identical for every input."
+  }
+]
