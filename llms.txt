@@ -16,7 +16,7 @@ Source: https://github.com/sjgant80-hub/memory-keep
 
 ## Provenance
 - WIPER (Weighted Information Pruning via Entropy Regulation) and the GEP field equation are the work of
-  Gary W. Floyd, Lumiea Systems Research Division (ThunderStruck Services, LLC). This build applies WIPER's
+  Gary W. Floyd, Lumiea Systems Research Division (ThunderStruck Service, LLC). This build applies WIPER's
   gate to a memory store; it is not his transformer kernel and makes no transformer claim.
 - Compression / codec lineage: Thomas Frumkin (Konomi). MIT licensed.
 
